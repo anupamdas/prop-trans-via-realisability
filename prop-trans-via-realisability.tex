@@ -1,0 +1,207 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=23mm,top=22mm,bottom=22mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\PV}{\mathrm{PV}}
+\newcommand{\IPV}{\mathrm{IPV}}
+\newcommand{\EF}{\mathrm{EF}}
+\newcommand{\PW}{\mathrm{PW}}
+\newcommand{\sem}[1]{\langle #1\rangle}
+\newcommand{\Real}[1]{\lvert #1\rvert}
+\newcommand{\ground}[2]{\mathsf{Der}_{#1}(#2)}
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem*{definition}{Definition}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+\setlength{\abovedisplayskip}{7pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{7pt plus 2pt minus 2pt}
+\raggedbottom
+\hypersetup{pdftitle={Propositional translations via realisability},pdfauthor={ChatGPT},pdfsubject={Hilbert proof interpretations for Paris--Wilkie, PV and bounded arithmetic}}
+\begin{document}
+{\LARGE\bfseries Propositional translations via realisability\par}
+\vspace{4pt}
+{\large Paris--Wilkie, $\PV_1$, and $S^1_2$ in a Hilbert calculus\par}
+\vspace{5pt}
+{\small Prepared for Anupam Das by ChatGPT\par}
+
+\begin{abstract}
+We give a realisability proof of propositional translation theorems for bounded arithmetic. Atomic formulas are realised by propositional derivations under temporary hypotheses, and modus ponens is interpreted by application, so the arithmetic proof can retain its free cuts. We obtain the Paris--Wilkie translation into bounded-depth Frege and Cook's translation of $\PV_1$ into extended Frege. From $S^1_2$ proofs of bounded existentials with sharply bounded matrices we extract witness circuits and extended-Frege proofs of their correctness. We compare this direct interpretation with Cook and Urquhart's use of Dialectica.
+\end{abstract}
+
+
+\section{The Paris--Wilkie translation}
+Fix a classical Hilbert proof of $\forall x\,D(x)$ in $I\Delta_0(R)$, where $D$ is bounded and $R$ is a free predicate. We interpret each modus ponens in the given proof by function application. Its middle formula can have arbitrary unbounded quantifiers. Following Cook and Urquhart~\cite{cookurquhart}, an implication acts on realisers. Here the realisers at atoms are propositional derivations under hypotheses. At a bounded conclusion we recover a single propositional proof. This gives a proof of the Paris--Wilkie translation theorem~\cite{pw,buss} without a free-cut elimination step in the arithmetic.
+
+\begin{theorem}[Paris--Wilkie]\label{thm:pw}
+For each such proof $\pi$ there are a constant $d$ and a polynomial-time algorithm which, on input $1^n$, returns a Frege proof of $D(n)^{\PW}$ with every line of depth at most $d$.
+\end{theorem}
+
+Assign concrete natural numbers to the number variables. Evaluate terms in $0,S,+,\cdot$ and arithmetic comparisons at this assignment. A true or false comparison becomes $\top$ or $\bot$. The value of $R(i)$ is left free as a propositional letter $p_i$ (use tuple subscripts for a predicate of higher arity). Boolean connectives commute with translation. If $t$ has value $m$, put
+\[
+ (\forall j<t\,B(j))^{\PW}=\bigwedge_{j<m} B(j)^{\PW},
+ \qquad
+ (\exists j<t\,B(j))^{\PW}=\bigvee_{j<m} B(j)^{\PW}.
+\]
+For example, $(\exists j<3\,R(2j+1))^{\PW}=p_1\lor p_3\lor p_5$. The numerical range is known before the propositional proof starts. A flat conjunction or disjunction adds one level of depth. In a fixed bounded formula all ranges are polynomial in the numerical inputs, and the number of nested ranges is fixed.
+
+\begin{definition}[The logical relation]\label{def:relation}
+A world $\Gamma$ is a finite list of propositional hypotheses. Write $\Delta\succeq\Gamma$ for an extension by further hypotheses, allowing fresh input letters. For an assignment $\rho$ and an atom $P$, let $\sem P_\rho$ denote its propositional translation. Write $\ground{\Gamma}{C}$ for the class of derivations of $C$ from $\Gamma$ in the target Hilbert system. With $\rho$ suppressed where it stays fixed, set
+\begin{align*}
+ \Real{P}_\Gamma &=\ground{\Gamma}{\sem P_\rho} \quad(P\text{ atomic, including }\bot),\\
+ \Real{A\to B}_\Gamma &=\{f:\ f_\Delta(a)\in\Real B_\Delta
+                 \text{ whenever }\Delta\succeq\Gamma,\ a\in\Real A_\Delta\},\\
+ \Real{\forall x\,A}_{\Gamma,\rho} &=\{g:\ g_\Delta(v)\in\Real A_{\Delta,\rho[x:=v]}
+                 \text{ for every }\Delta\succeq\Gamma\text{ and number }v\}.
+\end{align*}
+Keep the effective operations that preserve uniform families in these clauses.
+\end{definition}
+
+Precisely, index the data by a string $s$. Number assignments are given in unary. A ground family must be computable in polynomial time in $|s|$, with a single constant bounding the depths of all hypotheses and proof lines in the family. At an arrow require preservation for every admissible argument family, after any polynomial-time reindexing and uniform extension of the world. At a universal use every uniform family of numbers of polynomial unary size. This convention allows a further index $i<n$ and keeps the depth bound independent of $i$ and $n$.
+
+\newpage
+\subsection*{From the Hilbert proof to bounded-depth Frege}
+Use $\bot,\to,\forall$ as a classically complete source basis, with $\neg A=A\to\bot$ and $\exists x\,A=\neg\forall x\,\neg A$. The Gödel--Gentzen translation on this basis commutes with $\to,\forall$ and double-negates atoms other than $\bot$. We can absorb that translation into the logical relation by giving a realiser of double-negation elimination at each type.
+
+\begin{lemma}[Stability]\label{lem:stability}
+There is an admissible operation $d_A:\Real{\neg\neg A}_\Gamma\to\Real A_\Gamma$ for each formula of the negative basis.
+\end{lemma}
+\begin{proof}
+For an atom with translation $C$, go to $\Gamma,\neg C$. Here a proof of $C$ gives a contradiction by modus ponens with the hypothesis $\neg C$, in every future world. Feed this refuter to the given realiser. Its output proves $\bot$ from $\Gamma,\neg C$. Hilbert deduction followed by classical double-negation elimination yields $\Gamma\vdash C$. At an arrow and a universal, respectively, suppressing weakenings, use
+\[
+ d_{A\to B}(r)(a)=d_B(\lambda k.\,r(\lambda f.\,k(f(a)))),\qquad
+ d_{\forall x A}(r)(v)=d_{A(v)}(\lambda k.\,r(\lambda g.\,k(g(v)))).
+\]
+\end{proof}
+
+The Hilbert axioms $K,S$ act by $K(a)(b)=a$ and $S(f)(g)(a)=f(a)(g(a))$. Modus ponens applies one realiser to another. Universal instantiation supplies the value of the term, and generalisation abstracts over the number assigned to the eigenvariable. The distribution axiom for $\forall$ acts pointwise. Weakening a functional to a future world restricts it to the extensions of that world. An unbounded universal at an intermediate line is thus represented by an operation on the supplied number. These logical operations preserve uniform families.
+
+\begin{lemma}[Bounded readback]\label{lem:readback}
+For bounded $B$, $\Real B_{\Gamma,\rho}$ and $\ground{\Gamma}{B(\rho)^{\PW}}$ admit uniform conversions in both directions.
+\end{lemma}
+\begin{proof}
+Induct on $B$. For $A\to C$, assume $A(\rho)^{\PW}$ as a new hypothesis and convert its one-line proof to a realiser of $A$. Apply the given function, read its output back as a proof of $C(\rho)^{\PW}$, and discharge. Conversely, a proof of the implication acts in every future world by modus ponens after the same conversions at the subformulas. For $\forall j<t$, evaluate $t$ and collect the proofs at all $j<t$ into a flat conjunction. Conversely, when the supplied number satisfies the guard, project the corresponding conjunct and use the induction hypothesis. When it exceeds the bound, a proof of the guard gives a proof of the false constant, from which the instance follows. Bounded $\exists$ follows by negation and finite De Morgan duality.
+
+In the bounded-depth Hilbert system with modus ponens, flat conjunctions have projection and introduction schemes. For $L_j=\bigwedge_{i=1}^j C_i$, the instance $L_j\to(C_{j+1}\to L_{j+1})$ collects the next conjunct at constant extra depth. The empty conjunction is $\top$. Discharging a hypothesis $H$ prefixes each line $L$ by $H\to L$ using fixed Hilbert implications. Both operations cost polynomial size and bounded additional depth.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:pw}]
+Arithmetic axioms are verified on concrete numbers (use the bounded predecessor axiom), and equal indices give the same letter for $R$. It remains to realise bounded induction. Given the base and step realisers for $B$, write $B_i=B(i)^{\PW}$. For each $i<n$, apply the step at $i$ in $\Gamma,B_i$, using the hypothesis as input via Lemma~\ref{lem:readback}. Read back and discharge to get $\Gamma\vdash B_i\to B_{i+1}$. Generate these proofs as one family indexed by $(1^n,i)$. Append them to the base proof and use $n$ modus ponens lines to obtain $B_n$. All discharges act on separate proofs, so the common depth bound survives concatenation. Convert $B_n$ back to an induction realiser. Induction on the lines of $\pi$, followed by readback in the empty world, now proves the theorem.
+\end{proof}
+
+\newpage
+\section{Cook's translation for \texorpdfstring{$\PV_1$}{PV1}}
+For Cook's translation, the number $n$ specifies the \emph{width} of $x$. The bits $p_1,\ldots,p_n$ are the propositional inputs, and one proof treats every value of $x$ of that width. The source is the classical first-order theory $\PV_1$ with open induction on notation and the usual defining equations of PV.
+
+\begin{theorem}\label{thm:pv}
+For each $\PV_1$ Hilbert proof of $\forall x\,D(x)$ with $D$ sharply bounded, there is a polynomial-time algorithm taking $1^n$ to an $\EF$ proof of the Cook translation $\sem D_n$.
+\end{theorem}
+
+In Definition~\ref{def:relation} replace each numerical assignment by a word of Boolean circuits over the current input letters. Words represent unsigned numbers with zero padding. The $\forall$ clause now takes any explicitly given symbolic word $v$ and its uniform-family version allows polynomially many gates and bits. At ground type use Hilbert circuit Frege, with shared gates and polynomial-time uniform proof families. This is the usual circuit presentation of extended Frege. For a circuit conclusion $C$ one may take the ordinary formula asserting that the gate equations for $C$ imply its output. There is no requirement on circuit depth.
+
+Use the standard compiler for PV terms~\cite{cook}. Composition wires the output of one circuit to the input of the next. For bounded recursion on notation a polynomial register stores the value at each prefix. The computation at a nonzero word extends its parent computation by the defining step. Matching the registers stage by stage gives the uniform proofs of the defining equations and of coherence under zero padding. Term substitution and atomic equality congruence have gate-by-gate proofs. These local verifications handle the arithmetic and equality axioms.
+
+\textbf{Sharply bounded readback.} The stability and implication arguments of Lemmas~\ref{lem:stability} and~\ref{lem:readback} apply to circuit proofs. At $\forall j\le |t|$ the value of $t$ can depend on the input bits. Choose a polynomial bound $q$ on its bit length at the given widths. The translation is the conjunction of the $q+1$ implications
+\[
+ \sem{i\le |t|}\ \longrightarrow\ \sem{B(i)}\qquad(0\le i\le q).
+\]
+To produce each implication from a realiser, take the guard as a hypothesis. Conversely, under the guard for a symbolic word $j$, EF proves the case split $j=0\lor\cdots\lor j=q$ and uses the corresponding conjunct and equality congruence. Bounded existentials with a sharp bound follow by negation. Thus a sharply bounded formula can again be used interchangeably as a realiser type and as a propositional proof obligation.
+
+\begin{proof}[Proof of Theorem~\ref{thm:pv}]
+Put $p(z)=\lfloor z/2\rfloor$. In the curried induction axiom
+\[
+ D(0)\to\bigl[(\forall z\,(D(p(z))\to D(z)))\to\forall x\,D(x)\bigr],
+\]
+take realisers of the two premises and fix a target word $x$ of width $n$. Choose a fresh $n$-bit word $z$ and add $\sem{D(p(z))}$ as a hypothesis. Apply the step once and discharge to obtain a proof of $\Gamma\vdash\sem{D(p(z))}\to\sem{D(z)}$. Substitute each successive zero-padded prefix $x_i$ of $x$ into this one proof. Since $x_0=0$ and $p(x_i)=x_{i-1}$, the base and $n$ applications of modus ponens give $\Gamma\vdash\sem{D(x)}$. The step receives a one-line hypothesis, so its polynomial cost is incurred on a fixed-width input. Feeding it the accumulating proof at each prefix could compound that cost. The logical soundness induction and readback finish as before.
+\end{proof}
+\newpage
+\section{Recovering a bounded witness in \texorpdfstring{$S^1_2$}{S12}}
+
+In the Paris--Wilkie translation a bounded existential was a feasible disjunction of all its instances. For binary inputs a bound $t$ can have exponentially many possible witness values, even though each witness has polynomially many bits. We give a finite disjunction indexed by the uses of a hypothesis in a proof.
+
+Write $E(\vec a)=\exists y\leq t(\vec a)\,C(\vec a,y)$, where $C$ is sharply bounded. Fix the parameter words and put $R(v)=(v\leq t(\vec a)\land C(\vec a,v))$, using the same letter for its translated circuit. The negative presentation of $E$ is $\neg\forall v\,\neg R(v)$. We want to recover a word from a realiser of this formula.
+
+Avigad uses universal hypotheses to recover existential witnesses and interpret induction~\cite[Def.\ 5.2 and Lemmas 5.6--5.8]{avigad}. For a proof-valued version, allow a world $\Gamma$ to contain a tagged circuit template $H(Y)$ with a finite tuple of placeholders. A hypothesis line may cite its tag and a tuple of circuits $v$, giving the instance $H(v)$. Ordinary hypotheses have zero placeholders. The proof records the tuple at each use. Modus ponens and Frege axiom instances are the logical steps, so this record accounts for every use of the template. Work throughout with circuit Frege so that substitutions share subcircuits. A substitution fixing the ordinary letters in a world's templates takes every hypothesis instance to another recorded instance.
+
+\begin{lemma}[Witness extraction]
+From a realiser of $\neg\forall v\,\neg R(v)$ at $\Gamma$ one can obtain a circuit word $W$ and a circuit Frege proof of $R(W)$ from $\Gamma$. The construction calls the realiser once and uses polynomial-time operations on the resulting proof.
+\end{lemma}
+
+\begin{proof}
+Choose a width $b$ bounding the bit length of $t(\vec a)$ and adjoin the fresh template $H(Y)=\neg R(Y)$ on $b$ placeholders. By the sharp-formula conversions, this supplies a realiser of $\forall v\,\neg R(v)$ in the extended world. For any input word $v$, pad or truncate it to $b$ bits, obtaining $v'$. The bound in $R$ gives a uniform circuit Frege proof of $R(v)\to R(v')$, and the template supplies $\neg R(v')$.
+
+Applying the given realiser yields a refutation. List its uses of the new tag as $\neg R(v_1),\ldots,\neg R(v_k)$. Replace them by projections from their conjunction and discharge that conjunction once. Classical Frege reasoning now gives
+\[
+                 \Gamma\vdash R(v_1)\lor\cdots\lor R(v_k).
+\]
+Let $W$ select the first $v_i$ whose test $R(v_i)$ succeeds, with default zero. Under the corresponding selection condition we have $W=v_i$ and $R(v_i)$. Congruence through the gates of $R$ gives $R(W)$ in each case, and the disjunction excludes failure of every test. Under the proved disjunction, the two-candidate selector simplifies to $W=\mathsf{if}\ R(v_1)\ \mathsf{then}\ v_1\ \mathsf{else}\ v_2$. If the tag was unused, the original refutation gives $R(0)$ directly.
+\end{proof}
+
+Conversely, a word $W$ and a proof of $R(W)$ realise the negative existential. In the requested future world, weaken the proof, convert it to a realiser of $R(W)$, and apply the proposed refuter at $W$.
+
+\newpage
+\subsection*{Induction with a witness register}
+
+Use the same matrix $R$ with the induction argument displayed, so $E(z)$ abbreviates $\exists y\,R(z,y)$ and $R$ includes the witness bound. Work in the PV-language presentation of $S^1_2$ with NP induction. Consider its induction axiom with premises $E(0)$ and $\forall z\,(E(\lfloor z/2\rfloor)\to E(z))$. Fix realisers for both premises at $\Gamma$ and a target word $x$ of width $n$. Choose one width $b$, polynomial in the input widths, bounding the length of every permitted witness for an induction argument of width $n$ (including zero-padded prefixes).
+
+Extract from the base realiser a $b$-bit word $W_0$ and a proof of $R(0,W_0)$. For the step take fresh tuples $z,u$ of widths $n,b$ and temporarily assume $R(\lfloor z/2\rfloor,u)$. The word $u$ and this hypothesis realise $E(\lfloor z/2\rfloor)$. Apply the step realiser at $z$, extract a $b$-bit witness $F(z,u)$ from its output, and discharge the temporary hypothesis. This gives a single circuit Frege proof
+\[
+       \Gamma\vdash R(\lfloor z/2\rfloor,u)\ \to\ R(z,F(z,u)).
+\]
+Any auxiliary ordinary letters outside the displayed inputs and the support of $\Gamma$ can be set to zero throughout.
+
+Let $x_i$ be the $i$-bit prefix of $x$, padded to width $n$, so that $x_0=0$ and $\lfloor x_i/2\rfloor=x_{i-1}$. Form the words
+\[
+                      W_i=F(x_i,W_{i-1})\qquad(1\leq i\leq n).
+\]
+At stage $i$, substitute $x_i,W_{i-1}$ for $z,u$ in the displayed proof and apply modus ponens. Freshness of $z,u$ preserves every template of $\Gamma$. Each stage adds one copy of $F$ to the circuit for the witness. If $F$ has $g$ gates, then $W_i$ uses at most $|W_0|+ig$ gates apart from prefix wiring. Each substituted proof line can point to this shared circuit. Even writing the current circuit afresh on every line costs only polynomial size. The final word and proof realise $E(x)$.
+
+\begin{theorem}
+Suppose $S^1_2\vdash\forall\vec x\,\exists y\leq t(\vec x)\,C(\vec x,y)$ with $C$ sharply bounded. From a fixed Hilbert proof one obtains a polynomial-time algorithm that, on input $1^n$, produces a witness circuit $W_n$ and an $\EF$ proof of
+\[
+ \sem{W_n(\vec x)\le t(\vec x)\ \land\ C(\vec x,W_n(\vec x))}_n.
+\]
+Here all input words have width $n$, and the outputs of $W_n$ are wired into the translated matrix.
+\end{theorem}
+
+Indeed, apply the proof interpretation in the empty world at fresh input words and use witness extraction. If $\Sigma^b_1$ syntax allows sharply bounded universals before bounded existentials, passage to the displayed induction schema uses the usual coding of polynomial-length lists of witnesses and length induction. Cook and Urquhart give the normal-form argument in Lemma~4.11 and Theorem~4.12 of~\cite{cookurquhart}. In particular, their collection step stores a witness for each sharply bounded index in one coded sequence. A sharply bounded end formula follows by using a dummy witness. At the empty world the extracted proof is an ordinary EF proof. When specialising a derivation at a prefix, one substitutes simultaneously in its lines and in its recorded hypothesis arguments.
+
+\newpage
+\section{Comparison with Cook--Urquhart}
+Cook and Urquhart already give the feasible proof-transformer reading of implication in \S0.2 of~\cite{cookurquhart}. Their source logic is axiomatic (\S1), and their soundness arguments proceed by induction on its proofs. To compare their two interpretations with the one here, distinguish the \emph{language of the extracted terms} from the \emph{theory in which their correctness is proved}.
+
+\textbf{Modified realisability.} In Definition~8.1 an atom $P$ has the empty tuple of realisers, with correctness condition $P$. Their implication clause, writing $\Vdash_{\rm mr}$ for the realisability predicate, is
+\[
+ F\Vdash_{\rm mr}(A\to B)\ \equiv\
+ \bigl[\forall a\,(a\Vdash_{\rm mr}A\to F(a)\Vdash_{\rm mr}B)\bigr]\ \land\ (A\to B).
+\]
+The final truth conjunct gives the internal implication from realisability to the formula (Theorem~8.4). The extracted terms already belong to $\PV^\omega$. Theorem~8.6 verifies them in $\IPV^\omega$, its quantified intuitionistic counterpart. Even omitting the truth conjunct leaves a universal correctness condition on input realisers.
+
+\textbf{Dialectica.} Cook and Urquhart's negative translation sends classical derivations into intuitionistic arithmetic with Markov's principle (Lemma~10.3). If the Dialectica interpretation of the result has the form $\exists a\,\forall b\,M(a,b,\vec z)=0$, Theorem~9.3 supplies terms $T$ and an \emph{equational} verification
+\[
+                    \PV^\omega\vdash M(T(\vec z),b,\vec z)=0
+\]
+with the challenge variables $b$ free. For example, take $(\forall u\,P(u))\to Q$ with $P,Q$ atomic and $u$ absent from $Q$. Modified realisability with the truth conjunct omitted still has the condition $(\forall u\,P(u))\to Q$. Dialectica asks for a challenge $v$ for which $P(v)\to Q$ holds. After supplying $v$, this condition is a Boolean equation.
+
+For a sharply bounded witness matrix, the proof of Theorem~10.4 reduces the witnessed equation to first-order PV by \S6. Theorem~10.12 then gives polynomial-size EF proofs of its propositional translations. This route bypasses the higher-cut elimination used in Theorem~7.7 for full conservativity of $\IPV^\omega$ over $\IPV$.
+
+\textbf{Direct realisability.} Here correctness is a metatheorem about algorithms acting on actual propositional proofs. To realise $A\to B$ one proves externally that the operation preserves admissible families at every extension of the hypotheses. This suffices for modus ponens, and bounded readback produces the promised proof. In particular a realiser of $\bot$ at $\Gamma$ is an explicit refutation from $\Gamma$. Its finite record of hypothesis instances supplies the witness candidates in the $S^1_2$ argument. The implication clause therefore needs no additional truth conjunct. At a negative existential the explicit refutation lets us carry out Avigad's witness argument by inspecting a finite propositional proof.
+
+\paragraph*{AI declaration.}
+Anupam Das proposed interpreting bounded formulas by families of propositional proofs and guided the development and exposition. OpenAI's ChatGPT developed the arguments in discussion with him, drafted and revised the note, and prepared the \LaTeX{} source and PDF.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{1pt}
+\bibitem{pw} J. B. Paris and A. J. Wilkie. \href{https://doi.org/10.1007/BFb0075316}{Counting problems in bounded arithmetic}. In \emph{Methods in Mathematical Logic}, LNM 1130, 1985, 317--340.
+\bibitem{buss} S. R. Buss. \href{https://mathweb.ucsd.edu/~sbuss/ResearchWeb/marktoberdorf95/paper.pdf}{Bounded arithmetic and propositional proof complexity}. In \emph{Logic of Computation}, Springer, 1997, 67--122. See \S6.4, Theorem~37.
+\bibitem{cook} S. A. Cook. \href{https://www1.karlin.mff.cuni.cz/~krajicek/cookpv.pdf}{Feasibly constructive proofs and the propositional calculus}. STOC, 1975, 83--97.
+\bibitem{cookurquhart} S. A. Cook and A. Urquhart. \href{https://doi.org/10.1016/0168-0072(93)90044-E}{Functional interpretations of feasibly constructive arithmetic}. \emph{Ann. Pure Appl. Logic} 63 (1993), 103--200.
+\bibitem{avigad} J. Avigad. \href{https://www.andrew.cmu.edu/user/avigad/Papers/herbrand.pdf}{Saturated models of universal theories}. \emph{Ann. Pure Appl. Logic} 118 (2002), 219--234.
+\end{thebibliography}
+\endgroup
+\end{document}
