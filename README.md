@@ -1,6 +1,6 @@
 # Propositional translations via realisability
 
-[Open the translator](https://prop-trans-via-realisability.plushechidna8.chatgpt.site) · [Read the note (PDF)](prop-trans-via-realisability.pdf) · [LaTeX source](prop-trans-via-realisability.tex)
+[Open the translator](https://anupamdas.github.io/prop-trans-via-realisability/) · [Read the note (PDF)](prop-trans-via-realisability.pdf) · [LaTeX source](prop-trans-via-realisability.tex)
 
 Paris-Wilkie and Cook translations proved using a realisability relation, avoiding any cut-elimination in the source theory. The note treats Paris–Wilkie first, then PV and $S^1_2$, and compares the interpretation with Cook and Urquhart’s use of Dialectica.
 

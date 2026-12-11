@@ -1,6 +1,6 @@
 # What Agda checks
 
-[Check the complete development](agda/Everything.agda) · [Run the extracted program](https://prop-trans-via-realisability.plushechidna8.chatgpt.site) · [Read the mathematical note](prop-trans-via-realisability.pdf)
+[Check the complete development](agda/Everything.agda) · [Run the extracted program](https://anupamdas.github.io/prop-trans-via-realisability/) · [Read the mathematical note](prop-trans-via-realisability.pdf)
 
 The metatheory is constructive Agda. Each module is checked in safe mode, without K, and uses Agda built-ins. The compiler accepts each definition by totality, termination and coverage checking. Classical double-negation elimination appears as a constructor of the *object* Hilbert calculus and as a theorem about two-valued Boolean gates. In particular, the program that maps a doubly negated realiser to a realiser constructs or transforms target proofs.
 

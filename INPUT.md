@@ -1,6 +1,6 @@
 # Entering formulas and proofs
 
-Open the [translator](https://prop-trans-via-realisability.plushechidna8.chatgpt.site). Each example is editable. The input and the generated proof stay in the visitor’s browser.
+Open the [translator](https://anupamdas.github.io/prop-trans-via-realisability/). Each example is editable. The input and the generated proof stay in the visitor’s browser.
 
 ## Formulas
 
