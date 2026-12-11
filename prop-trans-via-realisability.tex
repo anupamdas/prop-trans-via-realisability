@@ -11,6 +11,7 @@
 \newcommand{\sem}[1]{\langle #1\rangle}
 \newcommand{\Real}[1]{\lvert #1\rvert}
 \newcommand{\ground}[2]{\mathsf{Der}_{#1}(#2)}
+\newcommand{\agdamodule}[2]{\href{https://github.com/anupamdas/prop-trans-via-realisability/blob/da3fac1bbf9a93ea73a3f9557450b80d33f4733c/agda/#1.agda}{\texttt{#2}}}
 \theoremstyle{plain}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -30,7 +31,7 @@
 {\small Prepared for Anupam Das by ChatGPT\par}
 
 \begin{abstract}
-We give a realisability proof of propositional translation theorems for bounded arithmetic. Atomic formulas are realised by propositional derivations under temporary hypotheses, and modus ponens is interpreted by application, so the arithmetic proof can retain its free cuts. We obtain the Paris--Wilkie translation into bounded-depth Frege and Cook's translation of $\PV_1$ into extended Frege. From $S^1_2$ proofs of bounded existentials with sharply bounded matrices we extract witness circuits and extended-Frege proofs of their correctness. We compare this direct interpretation with Cook and Urquhart's use of Dialectica.
+We realise atoms by propositional derivations under hypotheses and modus ponens by application, retaining free cuts in the arithmetic proof. This gives the Paris--Wilkie translation into bounded-depth Frege, Cook's translation of $\PV_1$ into extended Frege, and witnessing with extended-Frege correctness proofs for bounded existentials of $S^1_2$ with sharply bounded matrices. We compare this interpretation with Cook and Urquhart's Dialectica. A constructive Agda development verifies the size and depth bounds for Paris--Wilkie proofs and implements the circuit and witness constructions. Its extracted program runs in a web app.
 \end{abstract}
 
 
@@ -118,6 +119,8 @@ Put $p(z)=\lfloor z/2\rfloor$. In the curried induction axiom
 \]
 take realisers of the two premises and fix a target word $x$ of width $n$. Choose a fresh $n$-bit word $z$ and add $\sem{D(p(z))}$ as a hypothesis. Apply the step once and discharge to obtain a proof of $\Gamma\vdash\sem{D(p(z))}\to\sem{D(z)}$. Substitute each successive zero-padded prefix $x_i$ of $x$ into this one proof. Since $x_0=0$ and $p(x_i)=x_{i-1}$, the base and $n$ applications of modus ponens give $\Gamma\vdash\sem{D(x)}$. The step receives a one-line hypothesis, so its polynomial cost is incurred on a fixed-width input. Feeding it the accumulating proof at each prefix could compound that cost. The logical soundness induction and readback finish as before.
 \end{proof}
+\textbf{Mechanised scope.} For the implemented arithmetic terms and sharply bounded formulas, Agda proves that the compiled circuit has the arithmetic truth value on every input word, including words with leading zeroes (\agdamodule{CookNativeShared}{compile-correct}). For PV function codes built by composition and clocked recursion on notation, it gives polynomial bounds on output widths and the number of gate-construction operations. It also checks the induction construction above, with exactly $b+n(s+1)$ lines for base and discharged step proofs of $b$ and $s$ lines. A feasible interpretation of every PV defining equation, including coherence across register widths, remains to be formalised for Theorem~\ref{thm:pv}. Some current certificates use exhaustive Boolean case analysis.
+
 \newpage
 \section{Recovering a bounded witness in \texorpdfstring{$S^1_2$}{S12}}
 
@@ -160,7 +163,7 @@ Let $x_i$ be the $i$-bit prefix of $x$, padded to width $n$, so that $x_0=0$ and
 \]
 At stage $i$, substitute $x_i,W_{i-1}$ for $z,u$ in the displayed proof and apply modus ponens. Freshness of $z,u$ preserves every template of $\Gamma$. Each stage adds one copy of $F$ to the circuit for the witness. If $F$ has $g$ gates, then $W_i$ uses at most $|W_0|+ig$ gates apart from prefix wiring. Each substituted proof line can point to this shared circuit. Even writing the current circuit afresh on every line costs only polynomial size. The final word and proof realise $E(x)$.
 
-\begin{theorem}
+\begin{theorem}\label{thm:witness}
 Suppose $S^1_2\vdash\forall\vec x\,\exists y\leq t(\vec x)\,C(\vec x,y)$ with $C$ sharply bounded. From a fixed Hilbert proof one obtains a polynomial-time algorithm that, on input $1^n$, produces a witness circuit $W_n$ and an $\EF$ proof of
 \[
  \sem{W_n(\vec x)\le t(\vec x)\ \land\ C(\vec x,W_n(\vec x))}_n.
@@ -169,6 +172,8 @@ Here all input words have width $n$, and the outputs of $W_n$ are wired into the
 \end{theorem}
 
 Indeed, apply the proof interpretation in the empty world at fresh input words and use witness extraction. If $\Sigma^b_1$ syntax allows sharply bounded universals before bounded existentials, passage to the displayed induction schema uses the usual coding of polynomial-length lists of witnesses and length induction. Cook and Urquhart give the normal-form argument in Lemma~4.11 and Theorem~4.12 of~\cite{cookurquhart}. In particular, their collection step stores a witness for each sharply bounded index in one coded sequence. A sharply bounded end formula follows by using a dummy witness. At the empty world the extracted proof is an ordinary EF proof. When specialising a derivation at a prefix, one substitutes simultaneously in its lines and in its recorded hypothesis arguments.
+
+\textbf{Mechanised scope.} For a finite arithmetic signature including successor, halving, doubling, addition and multiplication, with NP induction, Agda produces a dependent pair $(W,\delta)$. Here $W$ is a circuit word and $\delta$ is a closed circuit-Frege derivation of the translated bound and matrix at $W$ (\agdamodule{WitnessArithmetic}{WitnessArithmetic.compile}). The negative-existential realiser is called once, and the uses of the fresh tag in its refutation determine the candidate words. Agda also checks the shared witness register and collection for one sharply bounded block. For an arbitrary axiom family the interpretation takes its realisers as parameters. Some certificates for the finite signature use exhaustive case analysis. The feasible interpretation for the full signature and normalisation of arbitrary $\Sigma^b_1$ formulas remain to be formalised for Theorem~\ref{thm:witness}.
 
 \newpage
 \section{Comparison with Cook--Urquhart}
@@ -191,8 +196,30 @@ For a sharply bounded witness matrix, the proof of Theorem~10.4 reduces the witn
 
 \textbf{Direct realisability.} Here correctness is a metatheorem about algorithms acting on actual propositional proofs. To realise $A\to B$ one proves externally that the operation preserves admissible families at every extension of the hypotheses. This suffices for modus ponens, and bounded readback produces the promised proof. In particular a realiser of $\bot$ at $\Gamma$ is an explicit refutation from $\Gamma$. Its finite record of hypothesis instances supplies the witness candidates in the $S^1_2$ argument. The implication clause therefore needs no additional truth conjunct. At a negative existential the explicit refutation lets us carry out Avigad's witness argument by inspecting a finite propositional proof.
 
+\section{Constructive mechanisation and program extraction}\label{sec:agda}
+
+In Agda, $\Gamma\vdash C$ is a type of finite Hilbert derivations, indexed by the hypotheses and conclusion. An inhabitant records a hypothesis occurrence, an axiom instance, or an application of modus ponens to two earlier derivations. The interpretation is recursive on the given source derivation. At an implication it returns an Agda function acting on realisers in each extension of the current world. An unbounded middle formula in modus ponens can therefore be interpreted and used immediately.
+
+Lemma~\ref{lem:stability} illustrates how classical arithmetic can be interpreted constructively. At a ground formula $C$, extend $\Gamma$ by $\neg C$. The new hypothesis turns any derivation of $C$ into a refutation by modus ponens. Applying the given double-negation realiser to this operation produces a derivation of $\bot$ in the extended world. Agda discharges $\neg C$, appends the target axiom $\neg\neg C\to C$, and applies modus ponens. Every step constructs syntax. The metatheory uses constructive type theory throughout (\texttt{--safe --without-K}), including where the object proof uses classical logic. See \agdamodule{Hilbert}{Hilbert.stable}.
+
+\newpage
+\subsection*{The Paris--Wilkie proof family}
+
+Given a proof $\pi$ of $\forall x\,D(x)$, with $D$ bounded, the Agda function \agdamodule{PWUniformProofs}{paris-wilkie} returns a record whose first field is a function
+\[
+                 g_\pi:(n:\mathbb N)\longrightarrow
+                     \ground{\varnothing}{D(n)^{\PW}} .
+\]
+The other fields supply polynomials $L_\pi,S_\pi$ and a constant $d_\pi$, with proofs that $g_\pi(n)$ has at most $L_\pi(n)$ lines, at most $S_\pi(n)$ formula symbols in total, and depth at most $d_\pi$ on \emph{every} line. The symbol count includes the unary spelling of the subscript in $p_i$. For the formula translator, \agdamodule{PWCost}{PWCost} also bounds the work of an explicit unary evaluator by a polynomial and proves that it computes $D(n)^{\PW}$. A formal running-time bound for the complete proof generator in Theorem~\ref{thm:pw} remains to be shown. Such a bound must also account for intermediate computations discarded during readback.
+
+\subsection*{Running the extracted program}
+
+From the \href{https://github.com/anupamdas/prop-trans-via-realisability}{\underline{repository}}, run \texttt{./scripts/build.sh} with Agda 2.9.0. This checks the development and compiles the entry points in \agdamodule{Playground}{Playground} using Agda's JavaScript backend. In particular, the first-order Paris--Wilkie proof translator projects $g_\pi$ from the record above and prints the resulting derivation with numbered lines. The web interface parses the visitor's text and passes syntax to the compiled functions in a Web Worker. Those functions check proof instructions and carry out the translations. The \href{https://github.com/anupamdas/prop-trans-via-realisability/blob/main/INPUT.md}{\underline{input reference}} specifies the editable proof languages and interactive limits.
+
+In the \href{https://prop-trans-via-realisability.plushechidna8.chatgpt.site/}{\underline{web app}}, choose \emph{Paris--Wilkie}, \emph{Proof}, then \emph{Editable induction proof}. Its last modus ponens uses an unbounded universal as middle formula. At $x=3$ the program prints a 53-line Frege derivation ending in $p_3\to p_3$. In \emph{Cook} mode the parameter is a bit width. At width two, the \emph{Bounded copy witness} example takes the proof of $\forall x\,\exists y\le x\,(y=x)$ and projects the circuit from the witness--derivation pair. Its two output wires encode $y=x$ for all four inputs. The \href{https://github.com/anupamdas/prop-trans-via-realisability/blob/main/FORMALISATION.md}{\underline{formalisation guide}} links each construction to its Agda declaration.
+
 \paragraph*{AI declaration.}
-Anupam Das proposed interpreting bounded formulas by families of propositional proofs and guided the development and exposition. OpenAI's ChatGPT developed the arguments in discussion with him, drafted and revised the note, and prepared the \LaTeX{} source and PDF.
+Anupam Das proposed interpreting bounded formulas by families of propositional proofs and guided the development and exposition. OpenAI's ChatGPT developed the arguments in discussion with him, wrote and revised the note, and prepared the Agda mechanisation, extraction scripts, web app and tests under his guidance.
 
 \begingroup\small
 \begin{thebibliography}{9}
