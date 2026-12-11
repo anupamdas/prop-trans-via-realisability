@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f5ef">
+  <meta name="description" content="Run Paris–Wilkie and Cook propositional translations of bounded arithmetic formulas and Hilbert proofs in your browser.">
+  <title>Propositional translations via realisability</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#workbench">Skip to translator</a>
+  <header class="mast">
+    <div class="mast-inner">
+      <div class="identity"><span class="mark" aria-hidden="true">⊢</span> Bounded arithmetic</div>
+      <nav aria-label="Project links">
+        <a href="https://github.com/anupamdas/prop-trans-via-realisability/blob/main/prop-trans-via-realisability.pdf">Read the note</a>
+        <a href="https://github.com/anupamdas/prop-trans-via-realisability">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <div class="intro">
+      <h1>Propositional translations<br><em>via realisability</em></h1>
+      <p>Translate a bounded arithmetic formula or a Hilbert proof using the program extracted from Agda.</p>
+    </div>
+    <form id="workbench" aria-label="Propositional translator">
+      <fieldset class="translations">
+        <legend class="field-label">Translation</legend>
+        <div class="mode-options">
+          <label class="mode-card">
+            <input type="radio" name="mode" value="pw" checked>
+            <span class="card-text"><strong>Paris–Wilkie</strong><small>Fix the value of <i>x</i>. Leave the predicate <i>R</i> symbolic.</small></span>
+          </label>
+          <label class="mode-card">
+            <input type="radio" name="mode" value="cook">
+            <span class="card-text"><strong>Cook</strong><small>Fix the bit width of <i>x</i>. Translate over its input bits.</small></span>
+          </label>
+        </div>
+      </fieldset>
+      <div class="workpanes">
+        <section class="source pane" aria-labelledby="source-heading">
+          <div class="pane-head"><h2 id="source-heading">Arithmetic input</h2></div>
+          <div class="entry-body">
+            <div class="kind-tabs" role="group" aria-label="Input type">
+              <button type="button" data-kind="formula" aria-pressed="true">Formula</button>
+              <button type="button" data-kind="proof" aria-pressed="false">Hilbert proof</button>
+            </div>
+            <label class="field-label" for="source" id="source-label">Formula</label>
+            <textarea id="source" rows="4" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" required aria-describedby="shortcut"></textarea>
+            <div class="parameters">
+              <label><span class="field-label" id="n-label">Value of x</span>
+                <input id="number" type="number" step="1" min="0" value="3" inputmode="numeric" required>
+              </label>
+              <label><span class="field-label">Example</span>
+                <select id="examples"></select>
+              </label>
+            </div>
+            <div class="run-line">
+              <button class="run" type="submit"><span class="triangle" aria-hidden="true"></span>Translate</button>
+              <button class="stop" type="button" id="stop" hidden>Stop</button>
+              <span class="shortcut" id="shortcut">Ctrl / ⌘ + Enter</span>
+            </div>
+          </div>
+        </section>
+        <section class="result pane" aria-labelledby="result-heading">
+          <div class="pane-head result-head"><h2 id="result-heading">Propositional output</h2>
+            <button type="button" id="copy" class="copy" disabled>Copy</button>
+          </div>
+          <div class="result-body">
+            <div class="output-scroll"><pre id="output" tabindex="0" aria-label="Translation output"></pre></div>
+            <div class="output-footer"><span id="status" role="status">Ready to translate</span><span id="stats"></span></div>
+          </div>
+        </section>
+      </div>
+    </form>
+    <noscript>Enable JavaScript to run the extracted Agda program in your browser.</noscript>
+    <details class="reference">
+      <summary>Input syntax <span aria-hidden="true">+</span></summary>
+      <div class="reference-content">
+        <section><h3>Formulas</h3>
+          <p>Use <code>x</code> as the free variable. Combine comparisons with <code>!</code>, <code>&amp;</code>, <code>|</code> and <code>-&gt;</code>. Parentheses group subformulas and terms.</p>
+          <p><b>Paris–Wilkie.</b> Use <code>=</code>, <code>&lt;</code>, <code>+</code>, <code>*</code> and <code>R(t)</code>. Write bounded quantifiers as <code>forall i &lt; t. A</code> or <code>exists i &lt; t. A</code>.</p>
+          <p><b>Cook.</b> Use arithmetic comparisons and the sharp bounds <code>forall i &lt;= len(t). A</code> or <code>exists i &lt;= len(t). A</code>.</p>
+        </section>
+        <section><h3>Hilbert proofs</h3>
+          <p>Enter one instruction per line. Line references start at 1. In <code>MP i j</code>, line <i>i</i> proves the implication and line <i>j</i> proves its premise.</p>
+          <dl><dt><code>REFL t</code></dt><dd>Reflexivity of equality</dd>
+          <dt><code>ID A</code></dt><dd>Identity implication</dd>
+          <dt><code>K A ; B</code></dt><dd>Instance of the K axiom</dd>
+          <dt><code>S A ; B ; C</code></dt><dd>Instance of the S axiom</dd>
+          <dt><code>DNE A</code></dt><dd>Double-negation elimination</dd>
+          <dt><code>MP i j</code></dt><dd>Modus ponens</dd></dl>
+          <p><b>Paris–Wilkie.</b> The standalone command <code>INDUCTION-DEMO</code> runs a checked induction proof with an unbounded cut at the selected value of <i>x</i>. The editable JSON proof language also supports bounded arithmetic axioms and unbounded quantifiers. <a href="https://github.com/anupamdas/prop-trans-via-realisability/blob/main/INPUT.md">Full input reference</a>.</p>
+          <p><b>Cook.</b> The standalone command <code>WITNESS-DEMO</code> extracts a bounded witness circuit for a positive input width. <code>COPY-WITNESS</code> extracts a witness for ∀x ∃y ≤ x (y = x) at widths 0–3. Choose <i>Editable witness refutation</i> or <i>Arithmetic witness matrix</i> to supply a tagged proof and extract its selector and Frege certificate.</p>
+        </section>
+      </div>
+    </details>
+  </main>
+</body>
+</html>
